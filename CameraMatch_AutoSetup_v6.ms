@@ -519,20 +519,20 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
             messageBox "Please load a photo first." title:"CameraMatch"
             return undefined
         )
-        lbl_st.text = "Opening photo..."  prg_m.value = 5
+        lbl_st.text = "Opening photo..."; prg_m.value = 5
         local bmp = openBitmap cmv6_bmpPath
         if bmp == undefined do
         (
             messageBox "Cannot open bitmap." title:"CameraMatch"
             return undefined
         )
-        lbl_st.text = "Downsampling..."  prg_m.value = 10
+        lbl_st.text = "Downsampling..."; prg_m.value = 10
         local bmpSmall = cmv6_downsample bmp 800
         close bmp
         -- Apply rotation to small bitmap
         if cmv6_bmpRotation != 0 then
         (
-            lbl_st.text = "Rotating..."  prg_m.value = 15
+            lbl_st.text = "Rotating..."; prg_m.value = 15
             local bmpRot = cmv6_applyRotation bmpSmall cmv6_bmpRotation
             close bmpSmall
             bmpSmall = bmpRot
@@ -541,12 +541,12 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         local procH = bmpSmall.height
         local scaleX = cmv6_bmpW as float / procW
         local scaleY = cmv6_bmpH as float / procH
-        lbl_st.text = "Building edge map..."  prg_m.value = 20
+        lbl_st.text = "Building edge map..."; prg_m.value = 20
         local edges = cmv6_buildEdgeMap bmpSmall threshold:spn_et.value
         close bmpSmall
-        lbl_st.text = "Hough Transform..."  prg_m.value = 40
+        lbl_st.text = "Hough Transform..."; prg_m.value = 40
         local hlines = cmv6_houghAccumulate edges procW procH
-        lbl_st.text = "RANSAC VP1..."  prg_m.value = 55
+        lbl_st.text = "RANSAC VP1..."; prg_m.value = 55
         local vp1 = undefined
         local vp2 = undefined
         if hlines.count >= 2 then
@@ -559,12 +559,12 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
                     if abs(vp1.x*cos(li[2]) + vp1.y*sin(li[2]) - li[1]) >= 40.0 then append rem li
             )
             else rem = hlines
-            lbl_st.text = "RANSAC VP2..."  prg_m.value = 68
+            lbl_st.text = "RANSAC VP2..."; prg_m.value = 68
             if rem.count >= 2 then vp2 = cmv6_ransacVP rem
         )
         if vp1 != undefined then vp1 = [vp1.x * scaleX, vp1.y * scaleY]
         if vp2 != undefined then vp2 = [vp2.x * scaleX, vp2.y * scaleY]
-        lbl_st.text = "Computing FOV..."  prg_m.value = 78
+        lbl_st.text = "Computing FOV..."; prg_m.value = 78
         local res = #(spn_fov.value, 0.0, 0.0)
         if vp1 != undefined and vp2 != undefined then
             res = cmv6_computeFOV vp1 vp2 cmv6_bmpW cmv6_bmpH
@@ -574,7 +574,7 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         spn_fov.value = fovDeg
         local sensorW = 36.0
         spn_fl.value = (sensorW / 2.0) / (tan (fovDeg * pi / 360.0))
-        lbl_st.text = "Creating camera..."  prg_m.value = 88
+        lbl_st.text = "Creating camera..."; prg_m.value = 88
         if cmv6_cam != undefined then
         (
             try ( delete cmv6_cam ) catch ()
