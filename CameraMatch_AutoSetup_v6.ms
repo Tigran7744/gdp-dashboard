@@ -21,60 +21,84 @@ fn cmv6_readExifOrientation filePath =
     local orient = 1
     local f = fopen filePath "rb"
     if f == undefined then return orient
-    if (readByte f #unsigned) != 255 then ( fclose f; return orient )
-    if (readByte f #unsigned) != 216 then ( fclose f; return orient )
-    local found = false
-    while not found and not (eof f) do
+    try
     (
-        if (readByte f #unsigned) != 255 then exit
-        local marker  = readByte f #unsigned
-        local lenHi   = readByte f #unsigned
-        local lenLo   = readByte f #unsigned
-        local segLen  = lenHi * 256 + lenLo - 2
-        local segStart = ftell f
-        if marker == 225 then
+        local b = readByte f #unsigned
+        if b == undefined or b != 255 then ( fclose f; return orient )
+        b = readByte f #unsigned
+        if b == undefined or b != 216 then ( fclose f; return orient )
+        local found = false
+        while not found do
         (
-            local e = #()
-            for i = 1 to 6 do append e (readByte f #unsigned)
-            if e[1]==69 and e[2]==120 and e[3]==105 and e[4]==102 and e[5]==0 and e[6]==0 then
+            local hdr = readByte f #unsigned
+            if hdr == undefined or hdr != 255 then exit
+            local marker = readByte f #unsigned
+            local lenHi  = readByte f #unsigned
+            local lenLo  = readByte f #unsigned
+            if marker == undefined or lenHi == undefined or lenLo == undefined then exit
+            local segLen  = lenHi * 256 + lenLo - 2
+            local segStart = ftell f
+            if marker == 225 then
             (
-                local tiffStart = ftell f
-                local b1 = readByte f #unsigned
-                local b2 = readByte f #unsigned
-                local le = (b1 == 73 and b2 == 73)
-                readByte f #unsigned; readByte f #unsigned
-                local o0 = readByte f #unsigned
-                local o1 = readByte f #unsigned
-                local o2 = readByte f #unsigned
-                local o3 = readByte f #unsigned
-                local ifdOff = if le then
-                    o0 + o1*256 + o2*65536 + o3*16777216
-                else
-                    o0*16777216 + o1*65536 + o2*256 + o3
-                fseek f (tiffStart + ifdOff) #seek_set
-                local n0 = readByte f #unsigned
-                local n1 = readByte f #unsigned
-                local nE = if le then n0 + n1*256 else n0*256 + n1
-                for i = 1 to nE do
+                local e = #()
+                for i = 1 to 6 do
                 (
-                    local t0  = readByte f #unsigned
-                    local t1  = readByte f #unsigned
-                    local tag = if le then t0 + t1*256 else t0*256 + t1
-                    for j = 1 to 6 do readByte f #unsigned
-                    local v0  = readByte f #unsigned
-                    local v1  = readByte f #unsigned
-                    readByte f #unsigned; readByte f #unsigned
-                    if tag == 274 then
+                    local eb = readByte f #unsigned
+                    if eb == undefined then eb = 0
+                    append e eb
+                )
+                if e[1]==69 and e[2]==120 and e[3]==105 and e[4]==102 and e[5]==0 and e[6]==0 then
+                (
+                    local tiffStart = ftell f
+                    local tb1 = readByte f #unsigned
+                    local tb2 = readByte f #unsigned
+                    if tb1 != undefined and tb2 != undefined then
                     (
-                        orient = if le then v0 + v1*256 else v0*256 + v1
-                        found = true
-                        exit
+                        local le = (tb1 == 73 and tb2 == 73)
+                        readByte f #unsigned; readByte f #unsigned
+                        local o0 = readByte f #unsigned
+                        local o1 = readByte f #unsigned
+                        local o2 = readByte f #unsigned
+                        local o3 = readByte f #unsigned
+                        if o0 != undefined and o1 != undefined and o2 != undefined and o3 != undefined then
+                        (
+                            local ifdOff = if le then
+                                o0 + o1*256 + o2*65536 + o3*16777216
+                            else
+                                o0*16777216 + o1*65536 + o2*256 + o3
+                            fseek f (tiffStart + ifdOff) #seek_set
+                            local n0 = readByte f #unsigned
+                            local n1 = readByte f #unsigned
+                            if n0 != undefined and n1 != undefined then
+                            (
+                                local nE = if le then n0 + n1*256 else n0*256 + n1
+                                for i = 1 to nE do
+                                (
+                                    local t0 = readByte f #unsigned
+                                    local t1 = readByte f #unsigned
+                                    if t0 == undefined or t1 == undefined then exit
+                                    local tag = if le then t0 + t1*256 else t0*256 + t1
+                                    for j = 1 to 6 do readByte f #unsigned
+                                    local v0 = readByte f #unsigned
+                                    local v1 = readByte f #unsigned
+                                    if v0 == undefined or v1 == undefined then exit
+                                    readByte f #unsigned; readByte f #unsigned
+                                    if tag == 274 then
+                                    (
+                                        orient = if le then v0 + v1*256 else v0*256 + v1
+                                        found = true
+                                        exit
+                                    )
+                                )
+                            )
+                        )
                     )
                 )
             )
+            fseek f (segStart + segLen) #seek_set
         )
-        fseek f (segStart + segLen) #seek_set
     )
+    catch ( )
     fclose f
     orient
 )
