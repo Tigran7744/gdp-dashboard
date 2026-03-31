@@ -14,6 +14,32 @@ global cmv6_rollout   = undefined
 -- ============================================================
 -- SECTION 1: Edge detection (Sobel operator)
 -- ============================================================
+fn cmv6_downsample bmp maxSize =
+(
+    local w = bmp.width
+    local h = bmp.height
+    if w <= maxSize and h <= maxSize then return bmp
+    local scale = maxSize as float / (if w > h then w else h)
+    local nw = (w * scale) as integer
+    local nh = (h * scale) as integer
+    local bmp2 = bitmap nw nh color:(color 0 0 0)
+    for y = 0 to (nh-1) do
+    (
+        local srcY = (y / scale) as integer
+        if srcY >= h then srcY = h-1
+        local row = getPixels bmp [0, srcY] w
+        local outRow = #()
+        for x = 0 to (nw-1) do
+        (
+            local srcX = (x / scale) as integer
+            if srcX >= w then srcX = w-1
+            append outRow row[srcX+1]
+        )
+        setPixels bmp2 [0, y] outRow
+    )
+    bmp2
+)
+
 fn cmv6_buildEdgeMap bmp threshold: =
 (
     if threshold == unsupplied then threshold = 30
@@ -393,10 +419,16 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
             return undefined
         )
 
+        lbl_progress.text = "Downsampling..."
+        prg_match.value = 10
+        local bmpSmall = cmv6_downsample bmp 800
+        local scaleX = cmv6_bmpW as float / bmpSmall.width
+        local scaleY = cmv6_bmpH as float / bmpSmall.height
+        close bmp
         lbl_progress.text = "Building edge map..."
         prg_match.value = 15
-        local edges = cmv6_buildEdgeMap bmp threshold:spn_edgeThresh.value
-        close bmp
+        local edges = cmv6_buildEdgeMap bmpSmall threshold:spn_edgeThresh.value
+        close bmpSmall
 
         lbl_progress.text = "Hough Transform..."
         prg_match.value = 35
@@ -429,6 +461,9 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         )
 
         -- Compute FOV
+        -- Scale VPs back to original image coordinates
+        if vp1 != undefined then vp1 = [vp1.x * scaleX, vp1.y * scaleY]
+        if vp2 != undefined then vp2 = [vp2.x * scaleX, vp2.y * scaleY]
         lbl_progress.text = "Computing FOV..."
         prg_match.value = 75
         local fovResult = #(spn_fov.value, 0.0, 0.0)
