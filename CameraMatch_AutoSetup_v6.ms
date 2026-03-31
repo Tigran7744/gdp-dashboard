@@ -348,8 +348,8 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
                 lbl_photoInfo.text = (filenameFromPath f) + " (" + cmv6_bmpW as string + "x" + cmv6_bmpH as string + ")"
                 spn_horizY.value = cmv6_bmpH / 2
                 -- Set as viewport background
-                local bmpTex = bitmapTexture filename:f
-                backgroundExposureControl.backgroundTexmap = bmpTex
+                environmentMap = bitmapTexture filename:f
+                useEnvironmentMap = true
                 -- Sync FOV to current spinner
                 local fl = spn_fl.value
                 local sensorW = 36.0
@@ -463,8 +463,8 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         rendHeight   = renderHeight
 
         -- Viewport background
-        local bmpTex = bitmapTexture filename:cmv6_bmpPath
-        backgroundExposureControl.backgroundTexmap = bmpTex
+        environmentMap = bitmapTexture filename:cmv6_bmpPath
+        useEnvironmentMap = true
 
         -- Switch viewport to camera
         viewport.setCamera cmv6_cam
