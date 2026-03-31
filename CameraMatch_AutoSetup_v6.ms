@@ -591,7 +591,7 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         else
         (
             lbl_st.text = "Building overlay..."
-            local ovBmp = cmv6_buildOverlay cmv6_bgPath undefined undefined spn_hy.value cmv6_bmpW cmv6_bmpH
+            local ovBmp = cmv6_buildOverlay cmv6_bgPath undefined undefined (spn_hy.value) cmv6_bmpW cmv6_bmpH
             if ovBmp != undefined then
             (
                 display ovBmp
