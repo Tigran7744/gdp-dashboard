@@ -473,13 +473,23 @@ rollout cmv6_rollout "CameraMatch AutoSetup v6" width:305
         prg_match.value = 100
         lbl_progress.text = "Done! FOV=" + (fovDeg as string) + " deg"
 
-        local vpStr = ""
+        local vpStr = "No VPs found - using manual FOV"
         if vp1 != undefined then
-            vpStr = "VP1=(" + (vp1.x as integer as string) + "," + (vp1.y as integer as string) + ")"
+        (
+            local x1s = (vp1.x as integer) as string
+            local y1s = (vp1.y as integer) as string
+            vpStr = "VP1=(" + x1s + "," + y1s + ")"
+        )
         if vp2 != undefined then
-            vpStr = vpStr + "  VP2=(" + (vp2.x as integer as string) + "," + (vp2.y as integer as string) + ")"
-        if vpStr == "" then vpStr = "No VPs found - using manual FOV"
-        messageBox ("Camera matched!\n\nFOV: " + fovDeg as string + " deg\nLens Shift X: " + lsX as string + "\nLens Shift Y: " + lsY as string + "\n\n" + vpStr) title:"CameraMatch Done"
+        (
+            local x2s = (vp2.x as integer) as string
+            local y2s = (vp2.y as integer) as string
+            vpStr = vpStr + "  VP2=(" + x2s + "," + y2s + ")"
+        )
+        local fovStr = fovDeg as string
+        local lsXStr = lsX as string
+        local lsYStr = lsY as string
+        messageBox ("Camera matched!\n\nFOV: " + fovStr + " deg\nLens Shift X: " + lsXStr + "\nLens Shift Y: " + lsYStr + "\n\n" + vpStr) title:"CameraMatch Done"
     )
 
     on btn_showOverlay pressed do
